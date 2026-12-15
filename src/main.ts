@@ -5,9 +5,9 @@ import { SearchModal } from "./modal";
 const READ_BATCH = 64;
 const SEARCH_ICON = `
   <g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M8 26 43 8l35 18-35 18zM8 47l21 11M8 68l29 15"/>
-    <circle cx="66" cy="66" r="19"/>
-    <path d="m80 80 12 12"/>
+    <circle cx="42" cy="42" r="33"/>
+    <path d="M65.5 65.5 92 92" stroke-width="10"/>
+    <path d="M26 35 42 27 58 35 42 43Z M26 49 42 57 58 49" stroke-width="6.5"/>
   </g>`;
 
 export default class UnifiedSearchPlugin extends Plugin {
