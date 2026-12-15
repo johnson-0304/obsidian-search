@@ -21,13 +21,12 @@ Non-Markdown files (PDF, images, …) are matched by path only.
 
 ## Release
 
-The tag, the release name and `version` in `manifest.json` must be identical (no `v` prefix):
+Bump `version` in `manifest.json` and `package.json`, commit, then push a tag with the same version (no `v` prefix).
+The `Release` workflow builds and attaches `main.js`, `manifest.json` and `styles.css`:
 
 ```bash
-npm install
-npm test
-npm run build
-gh release create 0.1.0 main.js manifest.json styles.css --title 0.1.0
+git tag 0.1.0
+git push origin 0.1.0
 ```
 
 ## Develop
