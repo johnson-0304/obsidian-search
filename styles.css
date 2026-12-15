@@ -13,6 +13,31 @@
   min-height: 0;
 }
 
+.us-modal:not(.us-mobile) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  column-gap: 12px;
+}
+
+.us-modal:not(.us-mobile) > :is(.modal-header, .modal-title) {
+  display: none;
+}
+
+.us-modal:not(.us-mobile) > .modal-content {
+  display: contents;
+}
+
+.us-modal:not(.us-mobile) > :is(.modal-header-button, .modal-close-button) {
+  position: static;
+  grid-area: 1 / 2;
+  align-self: center;
+}
+
+.us-modal:not(.us-mobile) :is(.us-status, .us-body) {
+  grid-column: 1 / -1;
+}
+
 .us-input {
   width: 100%;
   font-size: var(--font-ui-medium);
