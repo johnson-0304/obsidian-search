@@ -12,7 +12,10 @@ case-insensitive substring matching: `10002` finds `xxxx10002xxxx`, and Chinese 
 - `↑` / `↓` select (the right pane previews the note with matches highlighted), `Enter` opens it with the first
   match selected, `Ctrl/Cmd + Enter` opens it in a new tab, `Esc` closes.
 
+Folders are results too: opening one reveals and expands it in the file explorer.
 Non-Markdown files (PDF, images, …) are matched by path only.
+
+On mobile the preview sits below the results: tap a result to preview it, tap it again to open it.
 
 ## Install with BRAT
 

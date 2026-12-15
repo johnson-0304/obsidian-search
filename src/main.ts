@@ -1,4 +1,4 @@
-import { Plugin, TAbstractFile, TFile, TFolder, Vault } from "obsidian";
+import { Plugin, TAbstractFile, TFile, TFolder } from "obsidian";
 import type { Entry } from "./search";
 import { SearchModal } from "./modal";
 
@@ -25,7 +25,7 @@ export default class UnifiedSearchPlugin extends Plugin {
         }),
       );
       // Batched so thousands of notes do not open thousands of file handles at once.
-      const files = this.app.vault.getFiles();
+      const files = this.app.vault.getAllLoadedFiles();
       for (let i = 0; i < files.length; i += READ_BATCH) {
         await Promise.all(files.slice(i, i + READ_BATCH).map((file) => this.indexFile(file)));
       }
@@ -38,24 +38,24 @@ export default class UnifiedSearchPlugin extends Plugin {
   }
 
   private indexTree(file: TAbstractFile) {
+    void this.indexFile(file);
     if (file instanceof TFolder) {
-      Vault.recurseChildren(file, (child) => void this.indexFile(child));
-    } else {
-      void this.indexFile(file);
+      for (const child of file.children) this.indexTree(child);
     }
   }
 
   private async indexFile(file: TAbstractFile) {
-    if (!(file instanceof TFile)) return;
-    const isNote = file.extension === "md";
+    if (file instanceof TFolder && file.isRoot()) return;
+    const isNote = file instanceof TFile && file.extension === "md";
     const content = isNote ? await this.app.vault.cachedRead(file) : "";
     this.entries.set(file.path, {
       path: file.path,
+      isFolder: file instanceof TFolder,
       lowerPath: (isNote ? file.path.slice(0, -".md".length) : file.path).toLowerCase(),
       lowerName: (isNote ? file.basename : file.name).toLowerCase(),
       content,
       lower: content.toLowerCase(),
-      mtime: file.stat.mtime,
+      mtime: file instanceof TFile ? file.stat.mtime : 0,
     });
   }
 

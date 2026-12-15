@@ -1,9 +1,10 @@
 export interface Entry {
   path: string;
+  isFolder: boolean;
   /** Lowercased path; ".md" stripped so the query "md" does not hit every note. */
   lowerPath: string;
   lowerName: string;
-  /** Original text ("" for non-markdown files: they are matched by path only). */
+  /** Original text, empty for folders and non-markdown files. */
   content: string;
   lower: string;
   mtime: number;

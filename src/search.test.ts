@@ -7,6 +7,7 @@ function note(path: string, content: string, mtime = 0): Entry {
   const name = path.slice(path.lastIndexOf("/") + 1);
   return {
     path,
+    isFolder: false,
     lowerPath: (isNote ? path.slice(0, -3) : path).toLowerCase(),
     lowerName: (isNote ? name.slice(0, -3) : name).toLowerCase(),
     content,
@@ -42,6 +43,19 @@ test("terms are ANDed across path and body; quotes keep a phrase", () => {
   assert.deepEqual(paths("orders 10002"), ["Orders/Invoice.md"]);
   assert.deepEqual(parseQuery('foo "a b"'), ["foo", "a b"]);
   assert.deepEqual(paths('"xxxx10002xxxx done"'), ["Orders/Invoice.md"]);
+});
+
+const folder: Entry = { ...note("aaa/abc", ""), isFolder: true };
+const nestedNote = note("aaa/abc/ddd/note.md", "xxx10002xxx", 1);
+
+test("a folder name ranks above the same term in a newer note's path", () => {
+  const { hits } = search([nestedNote, folder], parseQuery("abc"), 50);
+  assert.deepEqual(hits.map((hit) => hit.entry.path), ["aaa/abc", "aaa/abc/ddd/note.md"]);
+});
+
+test("a folder path and an in-word body substring match the same nested note", () => {
+  const { hits } = search([folder, nestedNote, ...entries], parseQuery("abc 10002"), 50);
+  assert.deepEqual(hits.map((hit) => hit.entry.path), ["aaa/abc/ddd/note.md"]);
 });
 
 test("query 'md' does not match every note through the extension", () => {

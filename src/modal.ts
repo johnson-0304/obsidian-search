@@ -1,4 +1,4 @@
-import { App, Keymap, MarkdownView, Modal } from "obsidian";
+import { App, Keymap, MarkdownView, Modal, Notice, Platform, setIcon, type TFolder } from "obsidian";
 import type UnifiedSearchPlugin from "./main";
 import { type Hit, matchRanges, parseQuery, search } from "./search";
 
@@ -24,6 +24,7 @@ export class SearchModal extends Modal {
 
   onOpen() {
     this.modalEl.addClass("us-modal");
+    if (Platform.isMobile) this.modalEl.addClass("us-mobile");
     this.inputEl = this.contentEl.createEl("input", {
       cls: "us-input",
       attr: { type: "text", placeholder: "Search path, file name or content…" },
@@ -45,7 +46,7 @@ export class SearchModal extends Modal {
 
   private runSearch() {
     this.terms = parseQuery(this.inputEl.value);
-    const indexing = this.plugin.ready ? "" : ` (indexing, ${this.plugin.entries.size} files so far)`;
+    const indexing = this.plugin.ready ? "" : ` (indexing, ${this.plugin.entries.size} items so far)`;
     if (this.terms.length === 0) {
       this.hits = [];
       this.statusEl.setText(`Type to search${indexing}`);
@@ -56,7 +57,8 @@ export class SearchModal extends Modal {
       this.statusEl.setText(`${total} results${shown}${indexing}`);
     }
     this.renderResults();
-    this.select(0);
+    // Leave the first row unselected on mobile so its first tap also previews.
+    this.select(Platform.isMobile ? -1 : 0);
   }
 
   private renderResults() {
@@ -65,7 +67,10 @@ export class SearchModal extends Modal {
       const { entry } = hit;
       const item = this.resultsEl.createDiv("us-item");
       const slash = entry.path.lastIndexOf("/");
-      appendHighlighted(item.createDiv("us-name"), entry.path.slice(slash + 1).replace(/\.md$/, ""), this.terms);
+      const name = entry.path.slice(slash + 1);
+      const nameEl = item.createDiv("us-name");
+      if (entry.isFolder) setIcon(nameEl.createSpan("us-folder-icon"), "folder");
+      appendHighlighted(nameEl, entry.isFolder ? name : name.replace(/\.md$/, ""), this.terms);
       if (slash > 0) appendHighlighted(item.createDiv("us-folder"), entry.path.slice(0, slash), this.terms);
       const at = firstContentMatch(hit, this.terms);
       if (at !== -1) {
@@ -73,10 +78,15 @@ export class SearchModal extends Modal {
         const text = entry.content.slice(start, at + SNIPPET_RADIUS).replace(/\s+/g, " ");
         appendHighlighted(item.createDiv("us-snippet"), (start > 0 ? "…" : "") + text, this.terms);
       }
-      item.addEventListener("mousemove", () => {
-        if (this.selected !== i) this.select(i);
+      if (!Platform.isMobile) {
+        item.addEventListener("mousemove", () => {
+          if (this.selected !== i) this.select(i);
+        });
+      }
+      item.addEventListener("click", (evt) => {
+        if (Platform.isMobile && this.selected !== i) this.select(i);
+        else void this.openHit(hit, evt);
       });
-      item.addEventListener("click", (evt) => void this.openHit(hit, evt));
     });
   }
 
@@ -92,9 +102,17 @@ export class SearchModal extends Modal {
   private renderPreview() {
     this.previewEl.empty();
     const hit = this.hits[this.selected];
-    if (!hit) return;
+    if (!hit) {
+      if (this.hits.length) this.previewEl.setText("Tap a result to preview it. Tap again to open.");
+      return;
+    }
     this.previewEl.createDiv({ cls: "us-preview-path", text: hit.entry.path });
     const body = this.previewEl.createDiv("us-preview-text");
+    if (hit.entry.isFolder) {
+      const folder = this.app.vault.getFolderByPath(hit.entry.path);
+      body.setText(folder ? `Items in this folder: ${folder.children.length}` : "Folder not found.");
+      return;
+    }
     if (hit.entry.content === "") {
       body.setText("No text preview.");
       return;
@@ -113,16 +131,21 @@ export class SearchModal extends Modal {
       evt.preventDefault();
       if (this.hits.length === 0) return;
       const step = evt.key === "ArrowDown" ? 1 : -1;
-      this.select((this.selected + step + this.hits.length) % this.hits.length);
+      if (this.selected === -1) this.select(step === 1 ? 0 : this.hits.length - 1);
+      else this.select((this.selected + step + this.hits.length) % this.hits.length);
     } else if (evt.key === "Enter" && !evt.isComposing) {
       evt.preventDefault();
-      const hit = this.hits[this.selected];
+      const hit = this.hits[Math.max(0, this.selected)];
       if (hit) void this.openHit(hit, evt);
     }
   }
 
-  /** Opens the note (Mod = new tab) and selects the first body match in the editor. */
+  /** Reveals a folder or opens a file (Mod = new tab) and selects the first body match. */
   private async openHit(hit: Hit, evt: KeyboardEvent | MouseEvent) {
+    if (hit.entry.isFolder) {
+      this.close();
+      return revealFolder(this.app, hit.entry.path);
+    }
     const file = this.app.vault.getFileByPath(hit.entry.path);
     if (!file) return;
     this.close();
@@ -137,6 +160,32 @@ export class SearchModal extends Modal {
     editor.setSelection(from, to);
     editor.scrollIntoView({ from, to }, true);
   }
+}
+
+async function revealFolder(app: App, path: string) {
+  const folder = app.vault.getFolderByPath(path);
+  const [leaf] = app.workspace.getLeavesOfType("file-explorer");
+  if (!folder || !leaf) {
+    new Notice(folder ? "File explorer is unavailable." : "Folder not found.");
+    return;
+  }
+  await app.workspace.revealLeaf(leaf);
+  // The file explorer's reveal and expand methods are undocumented Obsidian APIs.
+  const view = leaf.view as typeof leaf.view & {
+    revealInFolder?: (folder: TFolder) => void;
+    fileItems?: Record<string, { setCollapsed?: (collapsed: boolean) => Promise<void> }>;
+  };
+  if (typeof view?.revealInFolder !== "function") {
+    new Notice("File explorer cannot reveal this folder.");
+    return;
+  }
+  view.revealInFolder(folder);
+  const item = view.fileItems?.[path];
+  if (typeof item?.setCollapsed !== "function") {
+    new Notice("File explorer cannot expand this folder.");
+    return;
+  }
+  await item.setCollapsed(false);
 }
 
 /** Offset of the earliest body occurrence of any term, or -1 when all terms matched the path only. */
