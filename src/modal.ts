@@ -79,8 +79,8 @@ export class SearchModal extends Modal {
         appendHighlighted(item.createDiv("us-snippet"), (start > 0 ? "…" : "") + text, this.terms);
       }
       if (!Platform.isMobile) {
-        item.addEventListener("mousemove", () => {
-          if (this.selected !== i) this.select(i);
+        item.addEventListener("mousemove", (evt) => {
+          if (evt.buttons === 0 && this.selected !== i) this.select(i);
         });
       }
       item.addEventListener("click", (evt) => {
@@ -106,7 +106,12 @@ export class SearchModal extends Modal {
       if (this.hits.length) this.previewEl.setText("Tap a result to preview it. Tap again to open.");
       return;
     }
-    this.previewEl.createDiv({ cls: "us-preview-path", text: hit.entry.path });
+    const header = this.previewEl.createDiv("us-preview-header");
+    header.createDiv({ cls: "us-preview-path", text: hit.entry.path });
+    if (!hit.entry.isFolder && hit.entry.path.endsWith(".md")) {
+      const edit = header.createEl("button", { text: "Edit" });
+      edit.addEventListener("click", (evt) => void this.openHit(hit, evt));
+    }
     const body = this.previewEl.createDiv("us-preview-text");
     if (hit.entry.isFolder) {
       const folder = this.app.vault.getFolderByPath(hit.entry.path);

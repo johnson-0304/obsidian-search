@@ -11,6 +11,7 @@ case-insensitive substring matching: `10002` finds `xxxx10002xxxx`, and Chinese 
 - Ranking: file-name hits first, then folder-path hits, then content hits; ties go to the most recently modified file.
 - `↑` / `↓` select (the right pane previews the note with matches highlighted), `Enter` opens it in a new tab with the
   first match selected, `Esc` closes.
+- Select and copy text in the read-only preview. Click **Edit** to open the original note in a new tab.
 
 Folders are results too: opening one reveals and expands it in the file explorer.
 Non-Markdown files (PDF, images, …) are matched by path only.
