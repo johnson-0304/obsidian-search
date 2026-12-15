@@ -1,8 +1,14 @@
-import { Plugin, TAbstractFile, TFile, TFolder } from "obsidian";
+import { addIcon, Plugin, removeIcon, TAbstractFile, TFile, TFolder } from "obsidian";
 import type { Entry } from "./search";
 import { SearchModal } from "./modal";
 
 const READ_BATCH = 64;
+const SEARCH_ICON = `
+  <g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 26 43 8l35 18-35 18zM8 47l21 11M8 68l29 15"/>
+    <circle cx="66" cy="66" r="19"/>
+    <path d="m80 80 12 12"/>
+  </g>`;
 
 export default class UnifiedSearchPlugin extends Plugin {
   /** Keyed by vault path. Kept fully in memory: a substring scan over it is a few ms per keystroke. */
@@ -10,7 +16,9 @@ export default class UnifiedSearchPlugin extends Plugin {
   ready = false;
 
   async onload() {
-    this.addRibbonIcon("search", "Unified search", () => this.openSearch());
+    addIcon(this.manifest.id, SEARCH_ICON);
+    this.register(() => removeIcon(this.manifest.id));
+    this.addRibbonIcon(this.manifest.id, "Unified search", () => this.openSearch());
     this.addCommand({ id: "open", name: "Open search", callback: () => this.openSearch() });
 
     this.app.workspace.onLayoutReady(async () => {
