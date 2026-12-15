@@ -16,7 +16,8 @@ case-insensitive substring matching: `10002` finds `xxxx10002xxxx`, and Chinese 
 Folders are results too: opening one reveals and expands it in the file explorer.
 Non-Markdown files (PDF, images, …) are matched by path only.
 
-On mobile the preview sits below the results: tap a result to preview it, tap it again to open it.
+On mobile, tap a result to show its preview below the list. Tap the same result again to open it,
+or tap the down arrow to collapse the preview.
 
 ## Install with BRAT
 

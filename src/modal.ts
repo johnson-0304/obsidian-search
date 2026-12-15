@@ -66,12 +66,11 @@ export class SearchModal extends Modal {
     this.hits.forEach((hit, i) => {
       const { entry } = hit;
       const item = this.resultsEl.createDiv("us-item");
-      const slash = entry.path.lastIndexOf("/");
-      const name = entry.path.slice(slash + 1);
+      const { name, folder } = displayPath(entry);
       const nameEl = item.createDiv("us-name");
       if (entry.isFolder) setIcon(nameEl.createSpan("us-folder-icon"), "folder");
-      appendHighlighted(nameEl, entry.isFolder ? name : name.replace(/\.md$/, ""), this.terms);
-      if (slash > 0) appendHighlighted(item.createDiv("us-folder"), entry.path.slice(0, slash), this.terms);
+      appendHighlighted(nameEl, name, this.terms);
+      if (folder) appendHighlighted(item.createDiv("us-folder"), folder, this.terms);
       const at = firstContentMatch(hit, this.terms);
       if (at !== -1) {
         const start = Math.max(0, at - SNIPPET_RADIUS);
@@ -95,22 +94,34 @@ export class SearchModal extends Modal {
     items[this.selected]?.removeClass("is-selected");
     this.selected = index;
     items[index]?.addClass("is-selected");
-    items[index]?.scrollIntoView({ block: "nearest" });
     this.renderPreview();
+    items[index]?.scrollIntoView({ block: "nearest" });
   }
 
   private renderPreview() {
     this.previewEl.empty();
     const hit = this.hits[this.selected];
-    if (!hit) {
-      if (this.hits.length) this.previewEl.setText("Tap a result to preview it. Tap again to open.");
-      return;
-    }
+    if (!hit) return;
     const header = this.previewEl.createDiv("us-preview-header");
-    header.createDiv({ cls: "us-preview-path", text: hit.entry.path });
+    const pathEl = header.createDiv("us-preview-path");
+    if (Platform.isMobile) {
+      const { name, folder } = displayPath(hit.entry);
+      pathEl.createDiv({ cls: "us-name", text: name });
+      if (folder) pathEl.createDiv({ cls: "us-folder", text: folder });
+    } else {
+      pathEl.setText(hit.entry.path);
+    }
     if (!hit.entry.isFolder && hit.entry.path.endsWith(".md")) {
       const edit = header.createEl("button", { text: "Edit" });
       edit.addEventListener("click", (evt) => void this.openHit(hit, evt));
+    }
+    if (Platform.isMobile) {
+      const collapse = header.createEl("button", {
+        cls: "us-collapse",
+        attr: { "aria-label": "Collapse preview" },
+      });
+      setIcon(collapse, "chevron-down");
+      collapse.addEventListener("click", () => this.select(-1));
     }
     const body = this.previewEl.createDiv("us-preview-text");
     if (hit.entry.isFolder) {
@@ -165,6 +176,15 @@ export class SearchModal extends Modal {
     editor.setSelection(from, to);
     editor.scrollIntoView({ from, to }, true);
   }
+}
+
+function displayPath({ path, isFolder }: Hit["entry"]) {
+  const slash = path.lastIndexOf("/");
+  const name = path.slice(slash + 1);
+  return {
+    name: isFolder ? name : name.replace(/\.md$/, ""),
+    folder: slash > 0 ? path.slice(0, slash) : "",
+  };
 }
 
 async function revealFolder(app: App, path: string) {
