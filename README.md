@@ -9,8 +9,8 @@ case-insensitive substring matching: `10002` finds `xxxx10002xxxx`, and Chinese 
 - Type one or more terms. Every term must appear somewhere in the path, file name or content.
   Use `"quoted text"` to search a phrase that contains spaces.
 - Ranking: file-name hits first, then folder-path hits, then content hits; ties go to the most recently modified file.
-- `↑` / `↓` select (the right pane previews the note with matches highlighted), `Enter` opens it with the first
-  match selected, `Ctrl/Cmd + Enter` opens it in a new tab, `Esc` closes.
+- `↑` / `↓` select (the right pane previews the note with matches highlighted), `Enter` opens it in a new tab with the
+  first match selected, `Esc` closes.
 
 Folders are results too: opening one reveals and expands it in the file explorer.
 Non-Markdown files (PDF, images, …) are matched by path only.

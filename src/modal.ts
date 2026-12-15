@@ -140,7 +140,7 @@ export class SearchModal extends Modal {
     }
   }
 
-  /** Reveals a folder or opens a file (Mod = new tab) and selects the first body match. */
+  /** Reveals a folder or opens a file in a new tab (Mod+Alt = split, Mod+Alt+Shift = window) and selects the first body match. */
   private async openHit(hit: Hit, evt: KeyboardEvent | MouseEvent) {
     if (hit.entry.isFolder) {
       this.close();
@@ -149,7 +149,7 @@ export class SearchModal extends Modal {
     const file = this.app.vault.getFileByPath(hit.entry.path);
     if (!file) return;
     this.close();
-    const leaf = this.app.workspace.getLeaf(Keymap.isModEvent(evt));
+    const leaf = this.app.workspace.getLeaf(Keymap.isModEvent(evt) || "tab");
     await leaf.openFile(file);
     const at = firstContentMatch(hit, this.terms);
     if (at === -1 || !(leaf.view instanceof MarkdownView)) return;
