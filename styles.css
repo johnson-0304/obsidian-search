@@ -1,0 +1,95 @@
+.us-modal {
+  width: min(1200px, 92vw);
+  height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Fill what the modal header leaves, so the two panes scroll instead of the modal. */
+.us-modal .modal-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.us-input {
+  width: 100%;
+  font-size: var(--font-ui-medium);
+}
+
+.us-status {
+  margin: 6px 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.us-body {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+.us-results {
+  flex: 0 0 40%;
+  overflow-y: auto;
+}
+
+.us-item {
+  padding: 6px 8px;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.us-item.is-selected {
+  background: var(--background-modifier-hover);
+}
+
+.us-name {
+  font-weight: var(--font-semibold);
+}
+
+.us-folder,
+.us-snippet {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.us-preview {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  border-left: 1px solid var(--background-modifier-border);
+  padding-left: 12px;
+}
+
+.us-preview-path {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  margin-bottom: 8px;
+}
+
+.us-preview-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-text);
+}
+
+.us-modal mark {
+  background: var(--text-highlight-bg);
+  color: inherit;
+}
+
+/* Phones: no room for a side preview. */
+@media (max-width: 700px) {
+  .us-results {
+    flex: 1;
+  }
+  .us-preview {
+    display: none;
+  }
+}

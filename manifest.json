@@ -1,0 +1,9 @@
+{
+  "id": "unified-search",
+  "name": "Unified Search",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.7",
+  "description": "One search box for file path, file name and exact substring content, with live preview.",
+  "author": "Johnson",
+  "isDesktopOnly": false
+}

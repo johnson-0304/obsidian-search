@@ -1,0 +1,36 @@
+# Unified Search
+
+One search box for Obsidian that matches **file path, file name and note content together**, using plain
+case-insensitive substring matching: `10002` finds `xxxx10002xxxx`, and Chinese text needs no word segmentation.
+
+## Usage
+
+- Click the search icon in the left ribbon, or run **Unified Search: Open search** (assign a hotkey in Settings → Hotkeys).
+- Type one or more terms. Every term must appear somewhere in the path, file name or content.
+  Use `"quoted text"` to search a phrase that contains spaces.
+- Ranking: file-name hits first, then folder-path hits, then content hits; ties go to the most recently modified file.
+- `↑` / `↓` select (the right pane previews the note with matches highlighted), `Enter` opens it with the first
+  match selected, `Ctrl/Cmd + Enter` opens it in a new tab, `Esc` closes.
+
+Non-Markdown files (PDF, images, …) are matched by path only.
+
+## Install with BRAT
+
+1. Install and enable **BRAT** from Community plugins.
+2. BRAT → **Add beta plugin** → paste this repository's GitHub URL → enable **Unified Search**.
+
+## Release
+
+The tag, the release name and `version` in `manifest.json` must be identical (no `v` prefix):
+
+```bash
+npm install
+npm test
+npm run build
+gh release create 0.1.0 main.js manifest.json styles.css --title 0.1.0
+```
+
+## Develop
+
+`npm run dev` rebuilds `main.js` on change. Symlink or copy `main.js`, `manifest.json` and `styles.css` into
+`<vault>/.obsidian/plugins/unified-search/` and reload Obsidian.
