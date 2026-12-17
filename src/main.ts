@@ -1,4 +1,5 @@
 import { addIcon, Plugin, removeIcon, TAbstractFile, TFile, TFolder } from "obsidian";
+import { registerImageCopy } from "./image-copy";
 import type { Entry } from "./search";
 import { SearchModal } from "./modal";
 
@@ -16,6 +17,7 @@ export default class UnifiedSearchPlugin extends Plugin {
   ready = false;
 
   async onload() {
+    registerImageCopy(this);
     addIcon(this.manifest.id, SEARCH_ICON);
     this.register(() => removeIcon(this.manifest.id));
     this.addRibbonIcon(this.manifest.id, "Unified search", () => this.openSearch());

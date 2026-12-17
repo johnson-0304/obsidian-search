@@ -12,6 +12,8 @@ case-insensitive substring matching: `10002` finds `xxxx10002xxxx`, and Chinese 
 - `↑` / `↓` select (the right pane previews the note with matches highlighted), `Enter` opens it in a new tab with the
   first match selected, `Esc` closes.
 - Select and copy text in the read-only preview. Click **Edit** to open the original note in a new tab.
+- Right-click an image in a note, the image viewer, or the file explorer and choose **Copy image**.
+  This also works on image search results and their previews. The clipboard receives a still image.
 
 Folders are results too: opening one reveals and expands it in the file explorer.
 Non-Markdown files (PDF, images, …) are matched by path only.

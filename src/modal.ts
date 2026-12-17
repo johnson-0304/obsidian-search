@@ -1,4 +1,5 @@
 import { App, Keymap, MarkdownView, Modal, Notice, Platform, setIcon, type TFolder } from "obsidian";
+import { IMAGE_PATH, showImageMenu } from "./image-copy";
 import type UnifiedSearchPlugin from "./main";
 import { type Hit, matchRanges, parseQuery, search } from "./search";
 
@@ -66,6 +67,12 @@ export class SearchModal extends Modal {
     this.hits.forEach((hit, i) => {
       const { entry } = hit;
       const item = this.resultsEl.createDiv("us-item");
+      if (!entry.isFolder && IMAGE_PATH.test(entry.path)) {
+        item.addEventListener("contextmenu", (evt) => {
+          const file = this.app.vault.getFileByPath(entry.path);
+          if (file) showImageMenu(evt, this.app.vault.getResourcePath(file));
+        });
+      }
       const { name, folder } = displayPath(entry);
       const nameEl = item.createDiv("us-name");
       if (entry.isFolder) setIcon(nameEl.createSpan("us-folder-icon"), "folder");
@@ -127,6 +134,12 @@ export class SearchModal extends Modal {
     if (hit.entry.isFolder) {
       const folder = this.app.vault.getFolderByPath(hit.entry.path);
       body.setText(folder ? `Items in this folder: ${folder.children.length}` : "Folder not found.");
+      return;
+    }
+    if (IMAGE_PATH.test(hit.entry.path)) {
+      const file = this.app.vault.getFileByPath(hit.entry.path);
+      if (!file) return body.setText("Image not found.");
+      body.createEl("img", { attr: { src: this.app.vault.getResourcePath(file), alt: file.name } });
       return;
     }
     if (hit.entry.content === "") {

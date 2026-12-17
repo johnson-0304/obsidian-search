@@ -130,6 +130,11 @@
   font-family: var(--font-text);
 }
 
+.us-preview-text img {
+  max-width: 100%;
+  cursor: default;
+}
+
 .us-modal mark {
   background: var(--text-highlight-bg);
   color: inherit;
